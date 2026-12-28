@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Учёт тренировок</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1 class="app-title">🏋️ Учёт тренировок</h1>
+    <div class="header-actions">
+      <button type="button" id="btn-export" class="btn btn-ghost">Экспорт</button>
+      <button type="button" id="btn-import" class="btn btn-ghost">Импорт</button>
+      <input type="file" id="file-import" accept=".json" hidden>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section class="filters" aria-label="Фильтр по типу тренировки">
+      <div class="filter-chips" id="filter-chips">
+        <button type="button" class="chip active" data-type="all">Все</button>
+        <button type="button" class="chip" data-type="legs">🦵 Ноги</button>
+        <button type="button" class="chip" data-type="chest">💪 Грудь</button>
+        <button type="button" class="chip" data-type="back">🏋️ Спина</button>
+        <button type="button" class="chip" data-type="arms">🤸 Руки</button>
+        <button type="button" class="chip" data-type="shoulders">🏃 Плечи</button>
+        <button type="button" class="chip" data-type="abs">🔥 Пресс</button>
+        <button type="button" class="chip" data-type="cardio">❤️ Кардио</button>
+        <button type="button" class="chip" data-type="full">⚡ Полная</button>
+      </div>
+    </section>
+
+    <section class="workouts-list" id="workouts-list" aria-label="Список тренировок">
+      <!-- Карточки рендерятся динамически через JS -->
+      <div class="empty-state" hidden>
+        <p>Нет тренировок. Нажмите «+», чтобы добавить первую.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <dialog class="modal" id="workout-modal" aria-labelledby="modal-title">
+      <form id="workout-form">
+        <header class="modal-header">
+          <h2 id="modal-title">Новая тренировка</h2>
+          <button type="button" class="btn-icon" data-close aria-label="Закрыть">×</button>
+        </header>
+
+        <div class="form-body">
+          <label class="field">
+            <span>Дата</span>
+            <input type="date" id="f-date" required>
+          </label>
+
+          <label class="field">
+            <span>Тип тренировки</span>
+            <select id="f-type" required>
+              <option value="">— выберите —</option>
+              <!-- опции генерируются из WORKOUT_TYPES -->
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Заметки (необязательно)</span>
+            <textarea id="f-notes" rows="2" maxlength="500" placeholder="Самочувствие, прогресс, особенности..."></textarea>
+          </label>
+
+          <fieldset class="exercises-fieldset">
+            <legend>Упражнения</legend>
+            <div id="exercises-container"></div>
+            <button type="button" id="btn-add-exercise" class="btn btn-outline">
+              + Добавить упражнение
+            </button>
+          </fieldset>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close>Отмена</button>
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+        </footer>
+      </form>
+    </dialog>
+  </div>
+
+  <button type="button" class="fab" id="fab-add" aria-label="Добавить тренировку">+</button>
+
+  <template id="tpl-exercise">
+    <div class="exercise-card" data-exercise-id="">
+      <header class="exercise-header">
+        <input type="text" class="exercise-name" placeholder="Название упражнения" required>
+        <button type="button" class="btn-icon btn-remove-exercise" aria-label="Удалить упражнение">×</button>
+      </header>
+      <table class="sets-table">
+        <thead>
+          <tr>
+            <th>Подход</th>
+            <th>Вес (кг)</th>
+            <th>Повторы</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody class="sets-body"></tbody>
+      </table>
+      <button type="button" class="btn btn-text btn-add-set">+ подход</button>
+    </div>
+  </template>
+
+  <template id="tpl-set">
+    <tr class="set-row">
+      <td class="set-number">1</td>
+      <td><input type="number" class="set-weight" min="0" step="0.5" placeholder="0" required></td>
+      <td><input type="number" class="set-reps" min="1" step="1" placeholder="1" required></td>
+      <td><button type="button" class="btn-icon btn-remove-set" aria-label="Удалить подход">×</button></td>
+    </tr>
+  </template>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
