@@ -34,8 +34,9 @@ function parseCookies(cookieHeader) {
   return result;
 }
 
-function buildSessionCookie(token, maxAge = SESSION_MAX_AGE_SEC) {
-  return `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${maxAge}`;
+function buildSessionCookie(token, maxAge = SESSION_MAX_AGE_SEC, isSecure = false) {
+  const securePart = isSecure ? '; Secure' : '';
+  return `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${maxAge}${securePart}`;
 }
 
 function validateAuthRegister(data) {
@@ -161,7 +162,7 @@ function readJsonBody(req) {
   });
 }
 
-function createAppServer(options = {}) {
+function createRequestHandler(options = {}) {
   const db = createDatabase(options);
 
   async function getAuthUser(req) {
@@ -171,7 +172,11 @@ function createAppServer(options = {}) {
     return db.getUserBySession(token);
   }
 
-  const server = http.createServer(async (req, res) => {
+  function isHttps(req) {
+    return req.headers['x-forwarded-proto'] === 'https' || Boolean(req.socket?.encrypted);
+  }
+
+  const handler = async (req, res) => {
     try {
       const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
       const pathname = url.pathname;
@@ -193,7 +198,7 @@ function createAppServer(options = {}) {
         }
         const user = await db.createUser(payload);
         const session = await db.createSession(user.id);
-        sendJson(res, 201, { user }, { 'Set-Cookie': buildSessionCookie(session.token) });
+        sendJson(res, 201, { user }, { 'Set-Cookie': buildSessionCookie(session.token, SESSION_MAX_AGE_SEC, isHttps(req)) });
         return;
       }
 
@@ -211,7 +216,7 @@ function createAppServer(options = {}) {
           return;
         }
         const session = await db.createSession(user.id);
-        sendJson(res, 200, { user }, { 'Set-Cookie': buildSessionCookie(session.token) });
+        sendJson(res, 200, { user }, { 'Set-Cookie': buildSessionCookie(session.token, SESSION_MAX_AGE_SEC, isHttps(req)) });
         return;
       }
 
@@ -221,7 +226,7 @@ function createAppServer(options = {}) {
         if (token) {
           await db.deleteSession(token);
         }
-        sendNoContent(res, { 'Set-Cookie': buildSessionCookie('', 0) });
+        sendNoContent(res, { 'Set-Cookie': buildSessionCookie('', 0, isHttps(req)) });
         return;
       }
 
@@ -372,7 +377,14 @@ function createAppServer(options = {}) {
       console.error('Server error:', err);
       sendJson(res, status, { error: err.message || 'Внутренняя ошибка сервера' });
     }
-  });
+  };
+
+  return { handler, db };
+}
+
+function createAppServer(options = {}) {
+  const { handler, db } = createRequestHandler(options);
+  const server = http.createServer(handler);
 
   const origClose = server.close.bind(server);
   server.close = (cb) => {
@@ -404,4 +416,4 @@ if (require.main === module) {
   process.on('SIGTERM', shutdown);
 }
 
-module.exports = { createAppServer, validateWorkoutPayload };
+module.exports = { createAppServer, createRequestHandler, validateWorkoutPayload };

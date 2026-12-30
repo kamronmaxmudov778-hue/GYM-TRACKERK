@@ -2,6 +2,8 @@
 
 Одностраничное веб-приложение для учёта силовых тренировок с backend на **Node.js** и базой данных **Turso (libSQL / SQLite)**.
 
+**Демо (Vercel):** https://gym-trackerk.vercel.app
+
 ## Подключение Turso
 
 1. Создайте базу данных в Turso (через [app.turso.tech](https://app.turso.tech) или Turso CLI):
