@@ -9,14 +9,55 @@
 <body>
   <header class="app-header">
     <h1 class="app-title">🏋️ Учёт тренировок</h1>
-    <div class="header-actions">
+    <div class="header-actions" id="header-actions" hidden>
+      <span class="user-badge" id="user-badge"></span>
       <button type="button" id="btn-export" class="btn btn-ghost">Экспорт</button>
       <button type="button" id="btn-import" class="btn btn-ghost">Импорт</button>
+      <button type="button" id="btn-logout" class="btn btn-outline-sm">Выйти</button>
       <input type="file" id="file-import" accept=".json" hidden>
     </div>
   </header>
 
-  <main class="app-main">
+  <section class="auth-screen" id="auth-screen" hidden>
+    <div class="auth-card">
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true">Вход</button>
+        <button type="button" class="auth-tab" data-auth-tab="register" role="tab" aria-selected="false">Регистрация</button>
+      </div>
+
+      <div class="auth-error" id="auth-error" hidden></div>
+
+      <form id="login-form" class="auth-form">
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="login-email" placeholder="you@example.com" required autocomplete="email">
+        </label>
+        <label class="field">
+          <span>Пароль</span>
+          <input type="password" id="login-password" placeholder="••••••" required autocomplete="current-password">
+        </label>
+        <button type="submit" class="btn btn-primary auth-submit">Войти</button>
+      </form>
+
+      <form id="register-form" class="auth-form" hidden>
+        <label class="field">
+          <span>Имя</span>
+          <input type="text" id="reg-username" placeholder="Алексей" minlength="2" maxlength="40" required autocomplete="username">
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="reg-email" placeholder="you@example.com" required autocomplete="email">
+        </label>
+        <label class="field">
+          <span>Пароль (минимум 6 символов)</span>
+          <input type="password" id="reg-password" placeholder="••••••" minlength="6" required autocomplete="new-password">
+        </label>
+        <button type="submit" class="btn btn-primary auth-submit">Зарегистрироваться</button>
+      </form>
+    </div>
+  </section>
+
+  <main class="app-main" id="app-main" hidden>
     <section class="filters" aria-label="Фильтр по типу тренировки">
       <div class="filter-chips" id="filter-chips">
         <button type="button" class="chip active" data-type="all">Все</button>
@@ -83,7 +124,7 @@
     </dialog>
   </div>
 
-  <button type="button" class="fab" id="fab-add" aria-label="Добавить тренировку">+</button>
+  <button type="button" class="fab" id="fab-add" aria-label="Добавить тренировку" hidden>+</button>
 
   <template id="tpl-exercise">
     <div class="exercise-card" data-exercise-id="">

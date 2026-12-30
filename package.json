@@ -1,0 +1,16 @@
+{
+  "name": "gym-tracker",
+  "version": "1.0.0",
+  "description": "Workout Tracker with Node.js HTTP server and SQLite database",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0"
+  }
+}
